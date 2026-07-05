@@ -1,0 +1,32 @@
+# GCP VM에서 백엔드 + HTTPS 리버스 프록시(Caddy)만 실행하는 배포용 구성.
+# 프론트엔드는 Vercel에 별도로 배포합니다.
+version: "3.9"
+
+services:
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    volumes:
+      - sqlite_data:/app/data   # SQLite 파일을 컨테이너 밖 볼륨에 저장 (재배포해도 데이터 유지)
+    expose:
+      - "8000"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./backend/Caddyfile:/etc/caddy/Caddyfile
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - backend
+
+volumes:
+  sqlite_data:
+  caddy_data:
+  caddy_config:

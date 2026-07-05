@@ -1,0 +1,6 @@
+# {DOMAIN}은 배포 시 실제 값으로 바꿉니다.
+# 도메인이 없다면 "GCP VM의 외부IP.nip.io" 형태를 사용하면 됩니다.
+# 예: 34.123.45.67.nip.io
+{DOMAIN} {
+    reverse_proxy backend:8000
+}
